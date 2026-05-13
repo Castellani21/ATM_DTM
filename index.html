@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATM & DTM — USCS Odontologia 7° Semestre</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --navy:#08111f;--navy2:#0d1b35;--navy3:#122147;--navy4:#1a2f63;
+  --orange:#f97316;--orange2:#fb923c;--cream:#f8f1e8;
+  --text:#dde4f0;--muted:#7a90b8;--red:#ef4444;--green:#22c55e;
+}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--text);overflow-x:hidden;}
+
+header{position:relative;text-align:center;padding:72px 24px 56px;
+  background:linear-gradient(180deg,#030a14 0%,var(--navy) 100%);
+  border-bottom:1px solid rgba(249,115,22,.25);overflow:hidden;}
+header::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(249,115,22,.14) 0%,transparent 70%);}
+header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(249,115,22,.5),transparent);}
+.h-tag{display:inline-block;position:relative;z-index:1;
+  background:rgba(249,115,22,.12);border:1px solid rgba(249,115,22,.35);
+  color:var(--orange2);padding:5px 20px;border-radius:100px;
+  font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:22px;}
+header h1{position:relative;z-index:1;font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2.2rem,6vw,4.2rem);font-weight:700;color:#fff;line-height:1.08;}
+header h1 em{color:var(--orange);font-style:normal;}
+header .sub{position:relative;z-index:1;font-size:.92rem;color:var(--muted);margin-top:14px;
+  max-width:480px;margin-left:auto;margin-right:auto;line-height:1.7;}
+.h-deco{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:600px;height:600px;border-radius:50%;border:1px solid rgba(249,115,22,.06);
+  pointer-events:none;z-index:0;animation:spin 30s linear infinite;}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg);}}
+
+.intro{max-width:780px;margin:0 auto;padding:52px 24px 40px;text-align:center;}
+.intro h2{font-family:'Cormorant Garamond',serif;font-size:1.75rem;color:var(--orange2);margin-bottom:14px;}
+.intro p{font-size:.92rem;color:var(--muted);line-height:1.85;}
+.intro-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:30px;}
+.icard{background:var(--navy2);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:18px;text-align:left;}
+.icard-icon{font-size:1.6rem;margin-bottom:8px;}
+.icard h4{font-size:.85rem;color:#fff;margin-bottom:4px;}
+.icard p{font-size:.78rem;color:var(--muted);line-height:1.55;}
+
+.sec-header{text-align:center;padding:40px 24px 32px;}
+.sec-header h2{font-family:'Cormorant Garamond',serif;font-size:2rem;color:#fff;margin-bottom:6px;}
+.sec-header p{font-size:.85rem;color:var(--muted);}
+.sec-line{display:block;width:50px;height:3px;border-radius:2px;
+  background:linear-gradient(90deg,var(--orange),transparent);margin:12px auto 0;}
+
+.models-wrap{padding:0 20px 60px;max-width:1160px;margin:0 auto;}
+.models-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+@media(max-width:780px){.models-grid{grid-template-columns:1fr;}}
+.model-card{background:var(--navy2);border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.05);}
+.model-card.normal{border-color:rgba(249,115,22,.28);}
+.model-card.dtm{border-color:rgba(239,68,68,.25);}
+.mc-badge{display:flex;align-items:center;gap:8px;padding:12px 18px;
+  font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;}
+.mc-badge.normal{background:linear-gradient(90deg,rgba(249,115,22,.18),transparent);
+  color:var(--orange2);border-bottom:1px solid rgba(249,115,22,.18);}
+.mc-badge.dtm{background:linear-gradient(90deg,rgba(239,68,68,.15),transparent);
+  color:#f87171;border-bottom:1px solid rgba(239,68,68,.15);}
+.pulse{width:8px;height:8px;border-radius:50%;background:currentColor;animation:blink 2s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+.canvas-wrap{position:relative;background:#040b16;}
+.canvas-wrap canvas{width:100%!important;display:block;cursor:grab;}
+.canvas-wrap canvas:active{cursor:grabbing;}
+.canvas-tip{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);
+  background:rgba(0,0,0,.65);color:rgba(255,255,255,.45);
+  font-size:.65rem;padding:3px 12px;border-radius:100px;pointer-events:none;white-space:nowrap;}
+.mc-controls{display:flex;gap:8px;padding:10px 14px;background:rgba(0,0,0,.25);}
+.mc-btn{flex:1;padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.04);color:var(--muted);font-size:.75rem;
+  cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.mc-btn:hover{background:rgba(249,115,22,.12);border-color:rgba(249,115,22,.35);color:var(--orange2);}
+.mc-info{padding:16px 18px;}
+.mc-info h3{font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:#fff;margin-bottom:5px;}
+.mc-info p{font-size:.8rem;color:var(--muted);line-height:1.65;}
+.mc-legend{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 16px;}
+.leg{display:flex;align-items:center;gap:5px;font-size:.7rem;color:var(--muted);}
+.leg-sq{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+
+/* ===== QUIZ ===== */
+.quiz-wrap{max-width:820px;margin:0 auto;padding:0 20px 60px;}
+.quiz-box{background:var(--navy2);border-radius:20px;border:1px solid rgba(249,115,22,.18);overflow:hidden;}
+.quiz-top{background:linear-gradient(135deg,var(--navy3),var(--navy4));
+  padding:28px 30px 24px;border-bottom:1px solid rgba(249,115,22,.12);}
+.q-steps{display:flex;gap:6px;margin-bottom:16px;}
+.q-step{height:4px;flex:1;border-radius:2px;background:rgba(255,255,255,.12);transition:background .4s;}
+.q-step.active{background:var(--orange);}
+.q-step.done{background:rgba(249,115,22,.45);}
+.quiz-top h2{font-family:'Cormorant Garamond',serif;font-size:1.5rem;color:#fff;}
+.quiz-top p{font-size:.82rem;color:var(--muted);margin-top:4px;}
+.quiz-body{padding:28px 30px;}
+
+.quiz-q{display:none;}
+.quiz-q.active{display:block;animation:fadeUp .3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.quiz-q > h3{font-size:.97rem;color:#fff;line-height:1.55;margin-bottom:18px;}
+.q-opts{display:grid;gap:10px;}
+.q-opt{display:flex;align-items:flex-start;gap:10px;padding:14px 18px;width:100%;
+  border-radius:12px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);
+  cursor:pointer;transition:all .2s;text-align:left;font-family:'DM Sans',sans-serif;color:var(--text);}
+.q-opt:hover{border-color:rgba(249,115,22,.4);background:rgba(249,115,22,.06);}
+.q-opt.correct{border-color:var(--green)!important;background:rgba(34,197,94,.1)!important;}
+.q-opt.wrong{border-color:var(--red)!important;background:rgba(239,68,68,.08)!important;}
+.q-opt-letter{display:inline-flex;align-items:center;justify-content:center;
+  min-width:24px;height:24px;border-radius:6px;background:rgba(255,255,255,.08);
+  font-size:.72rem;font-weight:600;color:var(--muted);flex-shrink:0;}
+.q-opt-text{font-size:.85rem;line-height:1.45;}
+.q-feedback{display:none;margin-top:14px;padding:12px 16px;border-radius:10px;font-size:.82rem;line-height:1.6;}
+.q-feedback.show{display:block;animation:fadeUp .3s ease;}
+.q-feedback.ok{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.3);color:#86efac;}
+.q-feedback.nope{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.25);color:#fca5a5;}
+.quiz-foot{display:flex;justify-content:space-between;align-items:center;
+  margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.05);}
+.q-prog{font-size:.75rem;color:var(--muted);}
+
+.quiz-result{display:none;text-align:center;padding:20px;}
+.quiz-result.show{display:block;animation:fadeUp .4s ease;}
+.qr-score{font-family:'Cormorant Garamond',serif;font-size:3.5rem;font-weight:700;color:var(--orange);line-height:1;margin-bottom:6px;}
+.qr-label{font-size:.85rem;color:var(--muted);margin-bottom:14px;}
+.qr-msg{font-size:.9rem;color:var(--text);line-height:1.65;max-width:440px;margin:0 auto 20px;}
+
+.btn-primary{padding:9px 26px;border-radius:100px;background:var(--orange);color:#fff;
+  font-size:.82rem;font-weight:600;border:none;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.btn-primary:hover{background:var(--orange2);transform:scale(1.04);}
+.btn-primary:disabled{opacity:.35;cursor:not-allowed;transform:none;}
+.btn-outline{padding:9px 26px;border-radius:100px;background:transparent;color:var(--orange2);
+  font-size:.82rem;font-weight:600;border:1px solid var(--orange);
+  cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.btn-outline:hover{background:rgba(249,115,22,.1);}
+
+/* ===== HEALTH ===== */
+.health-wrap{max-width:820px;margin:0 auto;padding:0 20px 60px;}
+.health-box{background:var(--navy2);border-radius:20px;border:1px solid rgba(255,255,255,.06);overflow:hidden;}
+.health-top{padding:28px 30px 20px;border-bottom:1px solid rgba(255,255,255,.05);}
+.health-top h2{font-family:'Cormorant Garamond',serif;font-size:1.7rem;color:#fff;margin-bottom:4px;}
+.health-top p{font-size:.82rem;color:var(--muted);}
+.disclaimer{display:flex;gap:10px;align-items:flex-start;
+  background:rgba(249,115,22,.07);border:1px solid rgba(249,115,22,.2);
+  border-radius:10px;padding:12px 15px;margin:16px 30px;font-size:.77rem;color:var(--orange2);line-height:1.6;}
+.health-body{padding:8px 30px 24px;}
+.hq-item{padding:20px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.hq-item:last-of-type{border-bottom:none;}
+.hq-num{font-size:.68rem;color:var(--orange);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;}
+.hq-text{font-size:.92rem;color:var(--cream);line-height:1.55;margin-bottom:12px;}
+.hq-opts{display:flex;gap:8px;flex-wrap:wrap;}
+.hq-opt{padding:6px 18px;border-radius:100px;border:1px solid rgba(255,255,255,.12);
+  background:transparent;color:var(--muted);font-size:.78rem;cursor:pointer;
+  transition:all .2s;font-family:'DM Sans',sans-serif;}
+.hq-opt:hover{border-color:rgba(249,115,22,.4);color:var(--orange2);}
+.hq-opt.sel{border-color:var(--orange);background:rgba(249,115,22,.12);color:var(--orange2);}
+.health-submit{display:flex;justify-content:flex-end;padding:0 30px 28px;}
+.health-result{display:none;margin:0 30px 28px;padding:22px;border-radius:14px;border:1px solid;}
+.health-result.show{display:block;animation:fadeUp .4s ease;}
+.health-result.low{background:rgba(34,197,94,.07);border-color:rgba(34,197,94,.3);}
+.health-result.mid{background:rgba(234,179,8,.07);border-color:rgba(234,179,8,.3);}
+.health-result.high{background:rgba(239,68,68,.07);border-color:rgba(239,68,68,.25);}
+.hr-icon{font-size:1.8rem;margin-bottom:10px;}
+.hr-title{font-family:'Cormorant Garamond',serif;font-size:1.35rem;margin-bottom:6px;}
+.health-result.low .hr-title{color:#86efac;}
+.health-result.mid .hr-title{color:#fde68a;}
+.health-result.high .hr-title{color:#fca5a5;}
+.hr-text{font-size:.82rem;color:var(--muted);line-height:1.7;}
+
+footer{background:#030a14;border-top:1px solid rgba(249,115,22,.15);padding:32px 24px;text-align:center;}
+.ft-name{font-family:'Cormorant Garamond',serif;font-size:1.08rem;color:var(--orange2);margin-bottom:5px;}
+.ft-inst{font-size:.75rem;color:var(--muted);letter-spacing:.05em;}
+.ft-div{width:40px;height:2px;background:linear-gradient(90deg,transparent,var(--orange),transparent);margin:14px auto;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--navy);}
+::-webkit-scrollbar-thumb{background:var(--orange);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-deco"></div>
+  <div class="h-tag">USCS · 7° Semestre · Projeto de Extensão</div>
+  <h1>Articulação<br><em>Temporomandibular</em></h1>
+  <p class="sub">Cefaleia relacionada à Disfunção Temporomandibular (DTM) — modelos 3D interativos e avaliação de saúde da ATM</p>
+</header>
+
+<div class="intro">
+  <h2>O que é a ATM?</h2>
+  <p>A Articulação Temporomandibular (ATM) é uma das articulações mais complexas do corpo humano. Ela conecta o osso temporal do crânio à mandíbula, permitindo abertura, fechamento e lateralidade da boca. O disco articular sinovial atua como amortecedor entre os ossos, garantindo o funcionamento harmônico.</p>
+  <div class="intro-cards">
+    <div class="icard"><div class="icard-icon">🦴</div><h4>Disco Articular</h4><p>Estrutura fibrocartilaginosa bicôncava que amortece as forças mastigatórias.</p></div>
+    <div class="icard"><div class="icard-icon">⚙️</div><h4>DTM</h4><p>Disfunção que afeta músculos, disco e ossos da ATM causando dor e limitação.</p></div>
+    <div class="icard"><div class="icard-icon">🧠</div><h4>Cefaleia</h4><p>Dor de cabeça frequentemente associada à DTM nas regiões temporal e periauricular.</p></div>
+  </div>
+</div>
+
+<div class="sec-header">
+  <h2>Modelos 3D Interativos</h2>
+  <p>Arraste para rotacionar · Role para dar zoom · Observe o movimento de abertura da boca</p>
+  <span class="sec-line"></span>
+</div>
+<div class="models-wrap">
+  <div class="models-grid">
+    <div class="model-card normal">
+      <div class="mc-badge normal"><div class="pulse"></div>ATM Saudável</div>
+      <div class="canvas-wrap">
+        <canvas id="cvNormal" height="380"></canvas>
+        <div class="canvas-tip">🖱 Arraste para rotacionar</div>
+      </div>
+      <div class="mc-controls">
+        <button class="mc-btn" id="btnNPlay">⏸ Pausar</button>
+        <button class="mc-btn" id="btnNReset">↺ Resetar Câmera</button>
+      </div>
+      <div class="mc-info">
+        <h3>Articulação Temporomandibular Normal</h3>
+        <p>O disco articular move-se <strong>junto com o côndilo</strong> durante a abertura, mantendo-se sempre interposto entre o côndilo e a fossa glenoide.</p>
+      </div>
+      <div class="mc-legend">
+        <div class="leg"><div class="leg-sq" style="background:#f5e0c0"></div>Osso Temporal</div>
+        <div class="leg"><div class="leg-sq" style="background:#e85480"></div>Disco Articular</div>
+        <div class="leg"><div class="leg-sq" style="background:#f0d4a0"></div>Côndilo</div>
+      </div>
+    </div>
+    <div class="model-card dtm">
+      <div class="mc-badge dtm"><div class="pulse"></div>DTM – Disfunção</div>
+      <div class="canvas-wrap">
+        <canvas id="cvDTM" height="380"></canvas>
+        <div class="canvas-tip">🖱 Arraste para rotacionar</div>
+      </div>
+      <div class="mc-controls">
+        <button class="mc-btn" id="btnDPlay">⏸ Pausar</button>
+        <button class="mc-btn" id="btnDReset">↺ Resetar Câmera</button>
+      </div>
+      <div class="mc-info">
+        <h3>Disfunção Temporomandibular (DTM)</h3>
+        <p>Disco <strong>deslocado anteriormente</strong>. Na abertura, o côndilo empurra o disco gerando <em>estalo articular</em> e restrição de movimento — sinal típico da DTM.</p>
+      </div>
+      <div class="mc-legend">
+        <div class="leg"><div class="leg-sq" style="background:#f5e0c0"></div>Osso Temporal</div>
+        <div class="leg"><div class="leg-sq" style="background:#ff3355"></div>Disco Deslocado</div>
+        <div class="leg"><div class="leg-sq" style="background:#f0d4a0"></div>Côndilo</div>
+        <div class="leg"><div class="leg-sq" style="background:#ff8c00"></div>Ponto de Estalo</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ SECTION -->
+<div class="sec-header">
+  <h2>Questionário de Avaliação de Efetividade</h2>
+  <p>Teste seu conhecimento sobre a DTM — Anexo 2</p>
+  <span class="sec-line"></span>
+</div>
+<div class="quiz-wrap">
+  <div class="quiz-box">
+    <div class="quiz-top">
+      <div class="q-steps" id="qSteps"></div>
+      <h2>Avaliação de Efetividade da Ação</h2>
+      <p id="qCounter">Pergunta 1 de 5</p>
+    </div>
+    <div class="quiz-body" id="quizBody">
+      <div class="quiz-result" id="quizResult">
+        <div class="qr-score" id="qrScore">0/5</div>
+        <div class="qr-label">pontos no quiz</div>
+        <p class="qr-msg" id="qrMsg"></p>
+        <button class="btn-outline" id="btnReset">&#8635; Refazer o Quiz</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HEALTH QUESTIONNAIRE -->
+<div class="sec-header">
+  <h2>Questionário de Autoavaliação de Risco para DTM</h2>
+  <p>Avalie seus sintomas — Anexo 1</p>
+  <span class="sec-line"></span>
+</div>
+<div class="health-wrap">
+  <div class="health-box">
+    <div class="health-top">
+      <h2>Como está sua ATM?</h2>
+      <p>Responda com honestidade. Este questionário é apenas informativo e não substitui avaliação profissional.</p>
+    </div>
+    <div class="disclaimer">Este questionário tem fins educativos. Em caso de sintomas persistentes, procure um cirurgião-dentista especialista em DTM e Oclusão.</div>
+    <div class="health-body">
+      <div class="hq-item">
+        <div class="hq-num">Pergunta 01</div>
+        <div class="hq-text">Você sente <strong>dor ou desconforto</strong> na região do maxilar, face ou têmporas?</div>
+        <div class="hq-opts" data-q="0">
+          <button class="hq-opt" data-v="0">Não</button>
+          <button class="hq-opt" data-v="1">Às vezes</button>
+          <button class="hq-opt" data-v="2">Frequentemente</button>
+          <button class="hq-opt" data-v="3">Sempre</button>
+        </div>
+      </div>
+      <div class="hq-item">
+        <div class="hq-num">Pergunta 02</div>
+        <div class="hq-text">Você ouve <strong>estalos, cliques ou rangidos</strong> ao abrir ou fechar a boca?</div>
+        <div class="hq-opts" data-q="1">
+          <button class="hq-opt" data-v="0">Não</button>
+          <button class="hq-opt" data-v="1">Às vezes</button>
+          <button class="hq-opt" data-v="2">Frequentemente</button>
+          <button class="hq-opt" data-v="3">Sempre</button>
+        </div>
+      </div>
+      <div class="hq-item">
+        <div class="hq-num">Pergunta 03</div>
+        <div class="hq-text">Você sente <strong>dificuldade para abrir completamente a boca</strong> ou já sentiu a mandíbula "travar"?</div>
+        <div class="hq-opts" data-q="2">
+          <button class="hq-opt" data-v="0">Não</button>
+          <button class="hq-opt" data-v="1">Às vezes</button>
+          <button class="hq-opt" data-v="2">Frequentemente</button>
+          <button class="hq-opt" data-v="3">Sempre</button>
+        </div>
+      </div>
+      <div class="hq-item">
+        <div class="hq-num">Pergunta 04</div>
+        <div class="hq-text">Você sofre de <strong>dores de cabeça frequentes</strong>, especialmente ao acordar?</div>
+        <div class="hq-opts" data-q="3">
+          <button class="hq-opt" data-v="0">Não</button>
+          <button class="hq-opt" data-v="1">Às vezes</button>
+          <button class="hq-opt" data-v="2">Frequentemente</button>
+          <button class="hq-opt" data-v="3">Sempre</button>
+        </div>
+      </div>
+      <div class="hq-item">
+        <div class="hq-num">Pergunta 05</div>
+        <div class="hq-text">Você <strong>range ou aperta os dentes</strong> durante o sono (bruxismo) ou pressiona os dentes durante o dia em momentos de estresse?</div>
+        <div class="hq-opts" data-q="4">
+          <button class="hq-opt" data-v="0">Não</button>
+          <button class="hq-opt" data-v="1">Às vezes</button>
+          <button class="hq-opt" data-v="2">Frequentemente</button>
+          <button class="hq-opt" data-v="3">Sempre</button>
+        </div>
+      </div>
+    </div>
+    <div class="health-submit">
+      <button class="btn-primary" id="btnHealth">Ver Resultado</button>
+    </div>
+    <div class="health-result" id="healthResult">
+      <div class="hr-icon" id="hrIcon"></div>
+      <div class="hr-title" id="hrTitle"></div>
+      <p class="hr-text" id="hrText"></p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="ft-div"></div>
+  <div class="ft-name">Criado por: Milena Borges dos Santos — Odontologia</div>
+  <div class="ft-inst">USCS · Universidade Municipal de São Caetano do Sul · 7° Semestre · Projeto de Extensão</div>
+  <div class="ft-div"></div>
+</footer>
+
+<script>
+/* ============================================================
+   QUIZ — Anexo 2 (runs independently of Three.js)
+   ============================================================ */
+var QUIZ = [
+  {
+    q: "O que &eacute; a <strong>Disfun&ccedil;&atilde;o Temporomandibular (DTM)</strong>?",
+    opts: ["Uma doen&ccedil;a apenas dos dentes","Uma condi&ccedil;&atilde;o dolorosa que envolve a articula&ccedil;&atilde;o temporomandibular e m&uacute;sculos mastigat&oacute;rios","Um problema exclusivo do ouvido","Uma infec&ccedil;&atilde;o bacteriana"],
+    c: 1,
+    ok: "Correto! A DTM &eacute; uma condi&ccedil;&atilde;o dolorosa que afeta a articula&ccedil;&atilde;o temporomandibular e os m&uacute;sculos mastigat&oacute;rios, podendo causar dor, limita&ccedil;&atilde;o de movimento e cefaleia.",
+    no: "A DTM &eacute; uma condi&ccedil;&atilde;o dolorosa que envolve a articula&ccedil;&atilde;o temporomandibular e os m&uacute;sculos mastigat&oacute;rios — n&atilde;o &eacute; doen&ccedil;a apenas dos dentes nem do ouvido."
+  },
+  {
+    q: "Qual dos fatores abaixo pode <strong>contribuir para o desenvolvimento da DTM</strong>?",
+    opts: ["Alimenta&ccedil;&atilde;o inadequada","Exerc&iacute;cio f&iacute;sico realizado incorretamente","Estresse e ansiedade","Sono adequado"],
+    c: 2,
+    ok: "Correto! Estresse e ansiedade levam ao bruxismo e sobrecarga dos m&uacute;sculos mastigat&oacute;rios e da ATM, favorecendo o desenvolvimento da DTM.",
+    no: "Entre os fatores listados, o estresse e a ansiedade s&atilde;o os que mais contribuem para a DTM, pois causam tens&atilde;o muscular, bruxismo e sobrecarga da articula&ccedil;&atilde;o."
+  },
+  {
+    q: "Por que <strong>fatores emocionais como estresse e ansiedade</strong> influenciam a DTM?",
+    opts: ["Porque causam infec&ccedil;&otilde;es na articula&ccedil;&atilde;o","Porque levam &agrave; contra&ccedil;&atilde;o excessiva e sobrecarga muscular","Porque diminuem a mastiga&ccedil;&atilde;o","Porque alteram a estrutura &oacute;ssea diretamente"],
+    c: 1,
+    ok: "Exato! O estresse gera tens&atilde;o nos m&uacute;sculos mastigat&oacute;rios (masseter e temporal), aumentando a carga sobre a ATM e favorecendo o deslocamento do disco.",
+    no: "O estresse influencia a DTM principalmente por levar &agrave; contra&ccedil;&atilde;o excessiva e sobrecarga muscular, n&atilde;o por causar infec&ccedil;&otilde;es ou altera&ccedil;&otilde;es &oacute;sseas diretas."
+  },
+  {
+    q: "Em quais situa&ccedil;&otilde;es o <strong>cirurgi&atilde;o-dentista pode encaminhar o paciente para outros profissionais</strong>?",
+    opts: ["Apenas quando o paciente pede","Somente em casos de dor importante","Quando identifica fatores que exigem outras especialidades","N&atilde;o &eacute; necess&aacute;rio, pois o tratamento &eacute; exclusivamente odontol&oacute;gico"],
+    c: 2,
+    ok: "Correto! A DTM tem car&aacute;ter multidisciplinar. O dentista pode encaminhar para fisioterapia, psicologia ou medicina quando identifica fatores que exigem outras especialidades.",
+    no: "O tratamento da DTM pode envolver m&uacute;ltiplas especialidades. O dentista deve encaminhar sempre que identificar fatores psicol&oacute;gicos, posturais ou outros que exijam outros profissionais."
+  },
+  {
+    q: "Qual grupo populacional apresenta <strong>maior propens&atilde;o &agrave; DTM</strong>?",
+    opts: ["Crian&ccedil;as de 0 a 10 anos","Pessoas com mais de 40 anos, pois trabalham h&aacute; muitos anos","Pessoas em idade economicamente ativa (20 a 40 anos)","Adolescentes de 12 a 15 anos"],
+    c: 2,
+    ok: "Correto! Pessoas em idade economicamente ativa (20 a 40 anos) apresentam maior propen&atilde;o &agrave; DTM, especialmente mulheres, pela combina&ccedil;&atilde;o de estresse laboral e fatores hormonais.",
+    no: "A maior preval&ecirc;ncia de DTM est&aacute; em pessoas de 20 a 40 anos (idade economicamente ativa), fase marcada por maior exposi&ccedil;&atilde;o ao estresse e fatores desencadeantes da disfun&ccedil;&atilde;o."
+  }
+];
+
+var qIdx = 0, qScore = 0, qAnswered = false;
+
+function buildQuiz() {
+  var body = document.getElementById('quizBody');
+  var result = document.getElementById('quizResult');
+
+  // Remove previous question elements
+  var prev = body.querySelectorAll('.quiz-q');
+  for (var i = 0; i < prev.length; i++) prev[i].parentNode.removeChild(prev[i]);
+
+  // Step bars
+  var stepsEl = document.getElementById('qSteps');
+  stepsEl.innerHTML = '';
+  for (var si = 0; si < QUIZ.length; si++) {
+    var s = document.createElement('div');
+    s.className = 'q-step' + (si === 0 ? ' active' : '');
+    s.id = 'qs' + si;
+    stepsEl.appendChild(s);
+  }
+
+  // Build each question and insert before #quizResult
+  var letters = ['A','B','C','D'];
+  for (var qi = 0; qi < QUIZ.length; qi++) {
+    var q = QUIZ[qi];
+    var div = document.createElement('div');
+    div.className = 'quiz-q' + (qi === 0 ? ' active' : '');
+    div.id = 'q' + qi;
+
+    var optsHtml = '';
+    for (var oi = 0; oi < q.opts.length; oi++) {
+      optsHtml += '<button class="q-opt" data-qi="' + qi + '" data-oi="' + oi + '">'
+        + '<span class="q-opt-letter">' + letters[oi] + '</span>'
+        + '<span class="q-opt-text">' + q.opts[oi] + '</span>'
+        + '</button>';
+    }
+
+    var isLast = qi === QUIZ.length - 1;
+    div.innerHTML = '<h3>' + q.q + '</h3>'
+      + '<div class="q-opts">' + optsHtml + '</div>'
+      + '<div class="q-feedback" id="fb' + qi + '"></div>'
+      + '<div class="quiz-foot">'
+      + '<span class="q-prog">Pergunta ' + (qi+1) + ' de ' + QUIZ.length + '</span>'
+      + '<button class="btn-primary" id="qnext' + qi + '" disabled>' + (isLast ? 'Ver Resultado' : 'Pr&oacute;xima &rarr;') + '</button>'
+      + '</div>';
+
+    body.insertBefore(div, result);
+  }
+}
+
+// Event delegation on quiz body
+document.getElementById('quizBody').addEventListener('click', function(e) {
+  // Option click
+  var opt = e.target.closest ? e.target.closest('.q-opt') : null;
+  if (!opt && e.target.classList.contains('q-opt')) opt = e.target;
+  if (!opt) { var p = e.target.parentElement; if (p && p.classList.contains('q-opt')) opt = p; }
+
+  // Next button
+  var btn = e.target.closest ? e.target.closest('[id^="qnext"]') : null;
+  if (!btn && e.target.id && e.target.id.indexOf('qnext') === 0) btn = e.target;
+
+  if (opt && opt.dataset.qi !== undefined) handleOpt(opt);
+  if (btn) handleNext();
+});
+
+document.getElementById('btnReset').addEventListener('click', function() {
+  qIdx = 0; qScore = 0; qAnswered = false;
+  document.getElementById('quizResult').classList.remove('show');
+  document.getElementById('qCounter').textContent = 'Pergunta 1 de 5';
+  buildQuiz();
+});
+
+function handleOpt(opt) {
+  if (qAnswered) return;
+  qAnswered = true;
+  var qi = parseInt(opt.dataset.qi);
+  var oi = parseInt(opt.dataset.oi);
+  var q = QUIZ[qi];
+  var correct = (oi === q.c);
+
+  var allOpts = document.querySelectorAll('#q' + qi + ' .q-opt');
+  for (var i = 0; i < allOpts.length; i++) {
+    if (i === q.c) allOpts[i].classList.add('correct');
+    else if (i === oi && !correct) allOpts[i].classList.add('wrong');
+  }
+
+  var fb = document.getElementById('fb' + qi);
+  fb.innerHTML = (correct ? '&#9989; ' : '&#10060; ') + (correct ? q.ok : q.no);
+  fb.className = 'q-feedback show ' + (correct ? 'ok' : 'nope');
+
+  if (correct) qScore++;
+  document.getElementById('qnext' + qi).disabled = false;
+}
+
+function handleNext() {
+  var sOld = document.getElementById('qs' + qIdx);
+  var qOld = document.getElementById('q' + qIdx);
+  if (sOld) { sOld.classList.remove('active'); sOld.classList.add('done'); }
+  if (qOld) qOld.classList.remove('active');
+  qIdx++;
+  qAnswered = false;
+
+  if (qIdx < QUIZ.length) {
+    var sNew = document.getElementById('qs' + qIdx);
+    var qNew = document.getElementById('q' + qIdx);
+    if (sNew) sNew.classList.add('active');
+    if (qNew) qNew.classList.add('active');
+    document.getElementById('qCounter').textContent = 'Pergunta ' + (qIdx+1) + ' de ' + QUIZ.length;
+  } else {
+    for (var i = 0; i < QUIZ.length; i++) {
+      var s = document.getElementById('qs' + i);
+      if (s) { s.classList.remove('active'); s.classList.add('done'); }
+    }
+    document.getElementById('qCounter').textContent = 'Quiz conclu\u00eddo!';
+    document.getElementById('qrScore').textContent = qScore + '/' + QUIZ.length;
+    var pct = Math.round(qScore / QUIZ.length * 100);
+    document.getElementById('qrMsg').textContent = pct >= 80
+      ? 'Excelente! Voc\u00ea demonstra \u00f3timo conhecimento sobre a ATM e a DTM. Continue estudando para se tornar um especialista!'
+      : pct >= 60
+      ? 'Bom resultado! Voc\u00ea compreende os conceitos principais. Reveja os modelos 3D para fixar os pontos onde errou.'
+      : 'Continue estudando! Explore os modelos 3D e as descri\u00e7\u00f5es para compreender melhor a anatomia da ATM e a DTM.';
+    document.getElementById('quizResult').classList.add('show');
+  }
+}
+
+// Init quiz on load
+buildQuiz();
+
+/* ============================================================
+   HEALTH QUESTIONNAIRE — Anexo 1
+   ============================================================ */
+var healthAnswers = [-1,-1,-1,-1,-1];
+
+var hqGroups = document.querySelectorAll('.hq-opts');
+for (var hgi = 0; hgi < hqGroups.length; hgi++) {
+  (function(group) {
+    var qi = parseInt(group.getAttribute('data-q'));
+    var btns = group.querySelectorAll('.hq-opt');
+    for (var bi = 0; bi < btns.length; bi++) {
+      (function(btn) {
+        btn.addEventListener('click', function() {
+          var siblings = group.querySelectorAll('.hq-opt');
+          for (var si = 0; si < siblings.length; si++) siblings[si].classList.remove('sel');
+          btn.classList.add('sel');
+          healthAnswers[qi] = parseInt(btn.getAttribute('data-v'));
+        });
+      })(btns[bi]);
+    }
+  })(hqGroups[hgi]);
+}
+
+document.getElementById('btnHealth').addEventListener('click', function() {
+  var missing = false;
+  for (var i = 0; i < healthAnswers.length; i++) { if (healthAnswers[i] === -1) { missing = true; break; } }
+  if (missing) { alert('Por favor, responda todas as 5 perguntas antes de ver o resultado.'); return; }
+
+  var total = 0;
+  for (var i = 0; i < healthAnswers.length; i++) total += healthAnswers[i];
+
+  var res = document.getElementById('healthResult');
+  res.classList.remove('low','mid','high','show');
+
+  if (total <= 3) {
+    res.classList.add('low','show');
+    document.getElementById('hrIcon').textContent = '\uD83D\uDE0A';
+    document.getElementById('hrTitle').textContent = 'Baixo Risco \u2014 \u00d3timo!';
+    document.getElementById('hrText').textContent = 'Suas respostas indicam que sua ATM provavelmente est\u00e1 saud\u00e1vel. Continue com bons h\u00e1bitos: evite alimentos muito duros, n\u00e3o range os dentes e fa\u00e7a check-ups regulares com seu dentista.';
+  } else if (total <= 9) {
+    res.classList.add('mid','show');
+    document.getElementById('hrIcon').textContent = '\u26A0\uFE0F';
+    document.getElementById('hrTitle').textContent = 'Risco Moderado \u2014 Aten\u00e7\u00e3o!';
+    document.getElementById('hrText').textContent = 'Alguns sintomas merecem aten\u00e7\u00e3o. A DTM \u00e9 trat\u00e1vel quando diagnosticada precocemente. Recomendamos consultar um cirurgi\u00e3o-dentista para avalia\u00e7\u00e3o. Evite mastiga\u00e7\u00e3o unilateral, alimentos duros e situa\u00e7\u00f5es de estresse prolongado.';
+  } else {
+    res.classList.add('high','show');
+    document.getElementById('hrIcon').textContent = '\uD83D\uDEA8';
+    document.getElementById('hrTitle').textContent = 'Alto Risco \u2014 Busque Avalia\u00e7\u00e3o!';
+    document.getElementById('hrText').textContent = 'Seus sintomas s\u00e3o significativos e consistentes com DTM. \u00c9 importante consultar um especialista em DTM e Oclus\u00e3o o quanto antes. O tratamento precoce previne agravamentos como artrite, anquilose e limita\u00e7\u00e3o permanente de abertura bucal.';
+  }
+  res.scrollIntoView({behavior:'smooth', block:'center'});
+});
+</script>
+
+<script>
+/* ============================================================
+   THREE.JS 3D MODELS (isolated — won't crash quiz if Three fails)
+   ============================================================ */
+try {
+if (typeof THREE === 'undefined') throw new Error('THREE not loaded');
+
+var C3 = { bone:0xf5e0c0, boneAlt:0xede0c8, disc:0xe85480, discDTM:0xff2244,
+           condyle:0xf0d4a0, ramus:0xe8cfa0, bg:0x040b16, orange:0xff8c00 };
+
+function bMat(c,s){ return new THREE.MeshPhongMaterial({color:c,shininess:s||35,specular:0x554433}); }
+function dMat(c){ return new THREE.MeshPhongMaterial({color:c,shininess:22,specular:0x662233}); }
+
+function addLights(sc){
+  sc.add(new THREE.AmbientLight(0xffffff,0.55));
+  var d1=new THREE.DirectionalLight(0xffd4a0,1.0); d1.position.set(2,4,3); sc.add(d1);
+  var d2=new THREE.DirectionalLight(0x3355aa,0.4); d2.position.set(-3,-1,-2); sc.add(d2);
+  var d3=new THREE.DirectionalLight(0xffffff,0.3); d3.position.set(0,0,5); sc.add(d3);
+}
+function addTempBone(sc){
+  var g=new THREE.Group(), m=bMat(C3.bone,40);
+  var body=new THREE.Mesh(new THREE.BoxGeometry(3.4,0.85,0.85),m); g.add(body);
+  var lf=new THREE.Mesh(new THREE.BoxGeometry(0.6,0.55,0.85),m); lf.position.set(-1.1,-0.52,0); g.add(lf);
+  var em=new THREE.Mesh(new THREE.SphereGeometry(0.4,32,20),m); em.scale.set(0.78,0.85,0.88); em.position.set(-0.62,-0.52,0); g.add(em);
+  var br=new THREE.Mesh(new THREE.BoxGeometry(0.75,0.32,0.85),m); br.position.set(-0.15,-0.5,0); br.rotation.z=0.18; g.add(br);
+  var fo=new THREE.Mesh(new THREE.SphereGeometry(0.58,32,20,0,Math.PI*2,0,Math.PI*0.52),bMat(C3.boneAlt,30));
+  fo.rotation.x=Math.PI; fo.position.set(0.48,-0.36,0); g.add(fo);
+  var ps=new THREE.Mesh(new THREE.BoxGeometry(0.55,0.45,0.85),m); ps.position.set(0.95,-0.42,0); ps.rotation.z=-0.15; g.add(ps);
+  g.position.set(0,1.06,0); sc.add(g);
+}
+function addMandible(sc){
+  var g=new THREE.Group();
+  var cond=new THREE.Mesh(new THREE.SphereGeometry(0.32,32,20),bMat(C3.condyle,42));
+  cond.scale.set(1.15,0.8,0.9); g.add(cond);
+  var neck=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.17,0.42,18),bMat(C3.ramus));
+  neck.position.set(0.06,-0.44,0); neck.rotation.z=0.12; g.add(neck);
+  var ram=new THREE.Mesh(new THREE.BoxGeometry(0.27,1.05,0.55),bMat(C3.ramus));
+  ram.position.set(0.15,-1.1,0); g.add(ram);
+  var rl=new THREE.Mesh(new THREE.SphereGeometry(0.18,20,12),bMat(C3.ramus));
+  rl.scale.set(0.75,1,1); rl.position.set(0.15,-1.65,0); g.add(rl);
+  sc.add(g); return g;
+}
+function addDisc(sc,col){
+  var g=new THREE.Group();
+  var t=new THREE.Mesh(new THREE.TorusGeometry(0.27,0.12,12,40),dMat(col));
+  t.rotation.x=Math.PI/2; t.scale.set(1,0.38,0.9); g.add(t);
+  var ct=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.055,32),dMat(col)); g.add(ct);
+  sc.add(g); return g;
+}
+function addClick(sc){
+  var m=new THREE.MeshPhongMaterial({color:C3.orange,emissive:C3.orange,emissiveIntensity:0.6,transparent:true,opacity:0});
+  var s=new THREE.Mesh(new THREE.SphereGeometry(0.12,16,12),m); sc.add(s); return s;
+}
+function eio(t){ return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2; }
+function lv(o,a,b,t){ o.x=a.x+(b.x-a.x)*t; o.y=a.y+(b.y-a.y)*t; o.z=a.z+(b.z-a.z)*t; }
+
+function makeS(id){
+  var cv=document.getElementById(id); if(!cv) return null;
+  var w=cv.parentElement.clientWidth;
+  var r=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+  r.setPixelRatio(Math.min(window.devicePixelRatio,2)); r.setSize(w,380);
+  var sc=new THREE.Scene(); sc.background=new THREE.Color(C3.bg); sc.fog=new THREE.Fog(C3.bg,10,18);
+  var cam=new THREE.PerspectiveCamera(42,w/380,0.1,50);
+  cam.position.set(-0.4,0.6,6.2); cam.lookAt(-0.1,0.2,0);
+  var ctrl=null;
+  try{ ctrl=new THREE.OrbitControls(cam,r.domElement);
+    ctrl.enableDamping=true; ctrl.dampingFactor=0.07; ctrl.enablePan=false;
+    ctrl.minDistance=3.5; ctrl.maxDistance=9; ctrl.target.set(-0.1,0.2,0);
+  }catch(e){}
+  addLights(sc);
+  return {cv:cv,r:r,sc:sc,cam:cam,ctrl:ctrl};
+}
+
+var SN=makeS('cvNormal'), SD=makeS('cvDTM');
+var mN,dN,mD,dD,clk;
+if(SN){ addTempBone(SN.sc); mN=addMandible(SN.sc); dN=addDisc(SN.sc,C3.disc); mN.position.set(0.44,0.02,0); dN.position.set(0.44,0.40,0); }
+if(SD){ addTempBone(SD.sc); mD=addMandible(SD.sc); dD=addDisc(SD.sc,C3.discDTM); clk=addClick(SD.sc); mD.position.set(0.44,0.02,0); dD.position.set(-0.18,0.52,0); }
+
+var pN=true,pD=true,st=performance.now(),tmp=new THREE.Vector3();
+var NP={ cc:new THREE.Vector3(0.44,0.02,0), co:new THREE.Vector3(-0.72,-0.34,0), dc:new THREE.Vector3(0.44,0.40,0), do_:new THREE.Vector3(-0.72,0.04,0) };
+var DP={ cc:new THREE.Vector3(0.44,0.02,0), cp:new THREE.Vector3(-0.14,-0.12,0), co:new THREE.Vector3(-0.52,-0.28,0),
+         dc:new THREE.Vector3(-0.18,0.52,0), dp:new THREE.Vector3(-0.16,0.48,0), do_:new THREE.Vector3(-0.20,0.50,0) };
+
+document.getElementById('btnNPlay').addEventListener('click',function(){ pN=!pN; this.textContent=pN?'\u23F8 Pausar':'\u25B6 Animar'; });
+document.getElementById('btnNReset').addEventListener('click',function(){ if(SN){ SN.cam.position.set(-0.4,0.6,6.2); if(SN.ctrl){SN.ctrl.target.set(-0.1,0.2,0);SN.ctrl.update();} } });
+document.getElementById('btnDPlay').addEventListener('click',function(){ pD=!pD; this.textContent=pD?'\u23F8 Pausar':'\u25B6 Animar'; });
+document.getElementById('btnDReset').addEventListener('click',function(){ if(SD){ SD.cam.position.set(-0.4,0.6,6.2); if(SD.ctrl){SD.ctrl.target.set(-0.1,0.2,0);SD.ctrl.update();} } });
+
+function loop(){
+  requestAnimationFrame(loop);
+  var t=eio(Math.sin((performance.now()-st)*0.00065)*0.5+0.5);
+  if(SN&&pN){ lv(tmp,NP.cc,NP.co,t); mN.position.copy(tmp); mN.rotation.z=-0.22*t; lv(tmp,NP.dc,NP.do_,t); dN.position.copy(tmp); dN.rotation.z=-0.1*t; }
+  if(SD&&pD){
+    if(t<0.35){ var lt=t/0.35; lv(tmp,DP.cc,DP.cp,eio(lt)); mD.position.copy(tmp); lv(tmp,DP.dc,DP.dp,lt*0.15); dD.position.copy(tmp); clk.material.opacity=0; }
+    else if(t<0.42){ var lt2=(t-0.35)/0.07; lv(tmp,DP.cp,DP.co,lt2); mD.position.copy(tmp); lv(tmp,DP.dp,DP.do_,lt2); dD.position.copy(tmp); clk.position.set(-0.16,0.32,0.1); clk.material.opacity=Math.sin(lt2*Math.PI)*0.85; clk.scale.setScalar(1+lt2*0.6); }
+    else{ mD.position.copy(DP.co); dD.position.copy(DP.do_); clk.material.opacity=Math.max(0,clk.material.opacity-0.04); }
+    mD.rotation.z=-0.14*Math.min(t/0.42,1);
+  }
+  if(SN){ if(SN.ctrl)SN.ctrl.update(); SN.r.render(SN.sc,SN.cam); }
+  if(SD){ if(SD.ctrl)SD.ctrl.update(); SD.r.render(SD.sc,SD.cam); }
+}
+loop();
+
+window.addEventListener('resize',function(){
+  if(SN){ var w=SN.cv.parentElement.clientWidth; SN.r.setSize(w,380); SN.cam.aspect=w/380; SN.cam.updateProjectionMatrix(); }
+  if(SD){ var w2=SD.cv.parentElement.clientWidth; SD.r.setSize(w2,380); SD.cam.aspect=w2/380; SD.cam.updateProjectionMatrix(); }
+});
+
+} catch(err) { console.warn('Three.js error:', err); }
+</script>
+</body>
+</html>
